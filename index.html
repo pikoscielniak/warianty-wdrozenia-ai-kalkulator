@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warianty wdrożenia AI w urzędach</title>
+<style>
+:root {
+  color-scheme: light;
+  --tlo: #f2f5f5; --karta: #ffffff; --tekst: #15262a; --tekst-2: #4c5f64;
+  --linia: #d5dedf; --linia-mocna: #8fa1a5; --akcent: #0b5563; --akcent-tlo: #e2eff1;
+  --blad: #b3261e; --blad-tlo: #fdecea; --uwaga: #7a4b00; --uwaga-tlo: #fff3d6;
+  --wA: #6a4ce2; --wB: #f2a600; --wC: #00b894; --wD: #257de0; --wE: #ec4647;
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body { margin: 0; background: var(--tlo); color: var(--tekst); font: 1rem/1.5 system-ui, "Segoe UI", sans-serif; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p, dl, dd, ul, fieldset { margin: 0; }
+h1 { font-size: 1.4rem; line-height: 1.25; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+h3 { font-size: 1.08rem; line-height: 1.35; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
+.pomin { position: absolute; left: -999px; }
+.pomin:focus { left: 1rem; top: .5rem; background: #fff; padding: .5rem 1rem; z-index: 9; }
+.ukryte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.szer { max-width: 1500px; margin: 0 auto; padding: 0 1.5rem; }
+.wtorne { color: var(--tekst-2); }
+.liczba { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.naglowek { background: var(--karta); border-bottom: 1px solid var(--linia); }
+.pasek { display: flex; align-items: center; gap: .6rem; padding-top: .8rem; padding-bottom: .6rem; }
+.pasek h1 { margin-right: auto; }
+.grupa { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.przycisk { background: #fff; border: 1px solid var(--linia-mocna); border-radius: 6px; padding: .3rem .8rem; cursor: pointer; }
+.przycisk:hover { background: var(--akcent-tlo); }
+.przycisk[aria-pressed="true"], .przycisk.glowny { background: var(--akcent); border-color: var(--akcent); color: #fff; }
+.ikony { display: flex; flex: none; }
+.ikona { display: grid; place-items: center; width: 32px; height: 36px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--tekst-2); cursor: pointer; }
+.ikona:hover { background: var(--akcent-tlo); color: var(--akcent); }
+.ikona svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.zakladki { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+.zakladki button { background: none; border: 0; border-bottom: 4px solid transparent; padding: .5rem .1rem; cursor: pointer; color: var(--tekst-2); }
+.zakladki button:hover { color: var(--tekst); }
+.zakladki button[aria-selected="true"] { color: var(--tekst); border-color: var(--akcent); font-weight: 650; }
+
+main.szer { padding-top: 1.4rem; padding-bottom: 2rem; }
+.ekran > h2 + p { max-width: 75ch; margin: .3rem 0 1.1rem; }
+.panel { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 1.1rem 1.2rem; }
+.komunikat { border-radius: 6px; padding: .7rem 1rem; background: var(--uwaga-tlo); color: var(--uwaga); }
+.komunikat.blad { background: var(--blad-tlo); color: var(--blad); }
+.komunikat.wazny { background: var(--blad-tlo); color: var(--blad); font-weight: 650; }
+#blad-pol { margin-bottom: 1rem; }
+.stos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-content: start; min-width: 0; }
+
+.kalkulator { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.parametry { padding: .4rem 1.1rem; }
+.parametry details { border-bottom: 1px solid var(--linia); }
+.parametry details:last-child { border: 0; }
+.parametry summary { cursor: pointer; padding: .65rem 0; font-weight: 650; }
+.pole { display: grid; grid-template-columns: minmax(0, 1fr) 7.4rem; gap: 0 .8rem; padding: .45rem 0 .7rem; align-items: center; }
+.pole label { line-height: 1.3; }
+.pole input, .waga { width: 100%; text-align: right; border: 1px solid var(--linia-mocna); border-radius: 5px; padding: .3rem .5rem; background: #fff; }
+.pole .zrodlo, .pole .jednostka { font-size: .82rem; color: var(--tekst-2); }
+.pole .jednostka { text-align: right; }
+.drobne { font-size: .82rem; margin-top: .3rem; }
+.zrodlo.rynkowa::before { content: "●"; color: var(--uwaga); margin-right: .3em; }
+.zrodlo.zalozenie::before { content: "○"; margin-right: .3em; }
+.pole .opis-bledu { grid-column: 1 / -1; color: var(--blad); font-size: .88rem; }
+input[aria-invalid="true"] { border: 2px solid var(--blad); background: var(--blad-tlo); }
+
+.znak { display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; border-radius: 5px; color: #fff; font-weight: 700; font-size: .9em; flex: none; }
+.zA { background: var(--wA); } .zB { background: var(--wB); color: #0b0b0b; } .zC { background: var(--wC); color: #0b0b0b; }
+.zD { background: var(--wD); } .zE { background: var(--wE); }
+.nazwa { display: flex; align-items: center; gap: .55rem; }
+.karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .9rem; }
+.karta { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: .9rem 1rem; }
+.karta.najtansza { border: 2px solid var(--akcent); }
+.karta .nazwa { align-items: flex-start; min-height: 2.9rem; }
+.kwota { font-size: 1.75rem; font-weight: 700; line-height: 1.25; margin: .3rem 0 .4rem; }
+.kwota small { font-size: .9rem; font-weight: 400; color: var(--tekst-2); }
+.zarobek { margin-bottom: .4rem; font-weight: 650; color: var(--akcent); }
+.zarobek.strata { color: var(--blad); }
+.plakietka { display: inline-block; background: var(--akcent-tlo); color: var(--akcent); border-radius: 4px; padding: 0 .5em; font-size: .85rem; font-weight: 650; }
+.fakty div { display: flex; justify-content: space-between; gap: .8rem; padding: .16rem 0; font-size: .93rem; }
+.fakty dt { color: var(--tekst-2); }
+.fakty dd { font-variant-numeric: tabular-nums; text-align: right; }
+
+svg { display: block; width: 100%; height: auto; font-family: inherit; }
+svg text { fill: var(--tekst); font-size: 16px; }
+svg .os { fill: var(--tekst-2); font-size: 14px; }
+.slupek:hover { opacity: .82; }
+.prog { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.2rem; align-items: start; }
+.wynik-progu { border-left: 6px solid var(--akcent); }
+.wynik-progu p + p { margin-top: .5rem; }
+.suwak { display: grid; gap: .2rem; margin-top: .6rem; }
+.suwak input { width: 100%; accent-color: var(--akcent); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--akcent); width: 1.1rem; height: 1.1rem; flex: none; }
+
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 650; padding-bottom: .4rem; }
+th, td { text-align: left; padding: .45rem .55rem; border-bottom: 1px solid var(--linia); vertical-align: middle; }
+thead th { font-size: .92rem; border-bottom: 2px solid var(--linia-mocna); vertical-align: bottom; }
+th.liczba, td.liczba { text-align: right; }
+.przewijana { overflow-x: auto; }
+.oceny td, .oceny thead th { text-align: center; }
+.oceny tr > th:first-child { min-width: 13rem; text-align: left; }
+.oceny select { padding: .25rem .3rem; border: 1px solid var(--linia-mocna); border-radius: 5px; background: #fff; }
+.oceny .waga { width: 4.6rem; }
+.oceny .naglowek-wariantu { display: grid; justify-items: center; gap: .3rem; font-weight: 600; line-height: 1.2; }
+.oceny .suma td, .oceny .suma th { border-top: 2px solid var(--linia-mocna); font-weight: 700; font-size: 1.1rem; }
+.oceny .auto { background: var(--akcent-tlo); }
+.najlepszy { background: var(--akcent); color: #fff; border-radius: 5px; padding: .1rem .55rem; }
+
+.doradca { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+fieldset + fieldset { border-top: 1px solid var(--linia); padding-top: 1rem; }
+legend { font-weight: 650; padding: 0 0 .3rem; float: left; width: 100%; }
+legend + * { clear: both; }
+.opcja { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; cursor: pointer; }
+.zwyciezca { border-left: 6px solid var(--akcent); }
+.zwyciezca .nazwa { font-size: 1.45rem; font-weight: 700; margin: .2rem 0; line-height: 1.3; }
+.uzasadnienie { padding-left: 1.6rem; margin-top: .3rem; }
+.dwie { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1.1rem; }
+.wykluczony { color: var(--tekst-2); }
+
+.dokument { background: var(--karta); border: 1px solid var(--linia); padding: 2rem 2.2rem; max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+.dokument h3 { font-size: 1.2rem; margin-bottom: .5rem; }
+.dokument p + p { margin-top: .4rem; }
+.zalozenia { columns: 2; column-gap: 2rem; }
+.zalozenia table { break-inside: avoid; margin-bottom: .9rem; font-size: .88rem; }
+.zalozenia td, .zalozenia th { padding: .22rem .3rem; font-weight: 400; }
+.zalozenia caption { font-weight: 650; }
+.naglowek-druku { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+.powiadomienie { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--tekst); color: #fff; border-radius: 8px; padding: .7rem 1.1rem; display: flex; align-items: center; gap: 1rem; max-width: 92vw; box-shadow: 0 6px 24px rgb(0 0 0 / .25); }
+.powiadomienie button { background: #fff; color: var(--tekst); border: 0; border-radius: 5px; padding: .2rem .8rem; cursor: pointer; }
+.powiadomienie :focus-visible { outline-color: #fff; }
+footer { border-top: 1px solid var(--linia); padding: .9rem 0 1.4rem; color: var(--tekst-2); }
+.stopka-druku { display: none; }
+
+@media (max-width: 1050px) {
+  .kalkulator, .prog, .doradca { grid-template-columns: minmax(0, 1fr); }
+  .zalozenia { columns: 1; }
+}
+#pasek-wynikow { display: none; }
+@media screen and (max-width: 600px) {
+  .szer { padding: 0 .8rem; }
+  .pasek { padding-top: .6rem; padding-bottom: .3rem; }
+  h1 { font-size: 1rem; }
+  .pasek { gap: .3rem; }
+  .ikona { width: 34px; height: 40px; }
+  h2 { font-size: 1.2rem; }
+  .panel { padding: .9rem; }
+  .parametry { padding: .3rem .9rem; }
+  .parametry summary { padding: .8rem 0; }
+  .przycisk { padding: .5rem .8rem; }
+  .zakladki { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 1.2rem; }
+  .zakladki button { white-space: nowrap; padding: .7rem .1rem; }
+  .kalkulator > .stos { display: contents; }
+  .kalkulator > .stos > .panel { order: -1; }
+  .opcja { padding: .55rem 0; }
+  .karta .nazwa { min-height: 0; }
+  .suwak input { height: 2.4rem; }
+  table { font-size: .88rem; }
+  th, td { padding: .4rem .25rem; }
+  .przewijana th.liczba { white-space: normal; }
+  .panel.przewijana { padding: .6rem .5rem; }
+  .oceny { font-size: .8rem; }
+  .oceny th, .oceny td { padding: .4rem .06rem; }
+  .oceny thead th { font-size: .8rem; }
+  .oceny th:nth-child(3), .oceny td:nth-child(3) { display: none; }
+  .oceny select { appearance: none; width: 1.75rem; text-align: center; padding: .4rem 0; font-size: 16px; }
+  .oceny .suma td, .oceny .suma th { font-size: .82rem; }
+  .oceny .najlepszy { padding: .1rem .2rem; }
+  .oceny tr > th:first-child { min-width: 0; position: sticky; left: 0; background: var(--karta); z-index: 1; }
+  .oceny .auto > th:first-child { background: var(--akcent-tlo); }
+  .oceny .waga { width: 2.3rem; padding: .4rem .2rem; font-size: 16px; }
+  .oceny .naglowek-wariantu { font-size: 0; }
+  .oceny .naglowek-wariantu .znak { font-size: .85rem; }
+  .dokument { padding: 1rem; }
+  .zalozenia table { break-inside: auto; }
+  body:has(#ekran-kalkulator:not([hidden])) footer { padding-bottom: 5rem; }
+  body:has(#ekran-kalkulator:not([hidden])) #pasek-wynikow {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; padding: .45rem .4rem calc(.45rem + env(safe-area-inset-bottom));
+    background: var(--karta); border-top: 2px solid var(--akcent); box-shadow: 0 -3px 12px rgb(0 0 0 / .12); z-index: 5;
+  }
+  #pasek-wynikow span { display: grid; justify-items: center; gap: .15rem; font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #pasek-wynikow .znak { font-size: .78rem; }
+  #pasek-wynikow .tani { font-weight: 700; }
+  .powiadomienie { bottom: 5rem; width: 92vw; flex-wrap: wrap; z-index: 6; }
+}
+@media print {
+  @page { size: A4; margin: 13mm; }
+  html { font-size: 10.2px; }
+  body { background: #fff; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .naglowek, .ekran, .powiadomienie, .naglowek-druku .przycisk, #blad-pol, footer, .pomin { display: none !important; }
+  #ekran-podsumowanie { display: block !important; }
+  #ekran-podsumowanie > .naglowek-druku { display: none; }
+  main.szer { padding: 0; max-width: none; }
+  .dokument { border: 0; padding: 0; max-width: none; gap: 1.3rem; }
+  .dokument .stos { gap: .7rem; }
+  .dokument .panel { padding: .7rem 1rem; }
+  .dokument svg { max-width: 72%; }
+  th, td { padding: .24rem .5rem; }
+  .zalozenia { columns: 2; }
+  .zalozenia table { margin-bottom: .6rem; }
+  .zalozenia td, .zalozenia th { padding: .12rem .3rem; }
+  .dokument section, tr, .komunikat { break-inside: avoid; }
+  .dokument section.dzielona { break-inside: auto; }
+  h3 { break-after: avoid; }
+  .przewijana { overflow: visible; }
+  .stopka-druku { display: block; border-top: 1px solid var(--linia); padding-top: .5rem; }
+}
+</style>
+</head>
+<body>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
+<header class="naglowek">
+  <div class="szer pasek">
+    <h1>Warianty wdrożenia AI w&nbsp;urzędach</h1>
+    <div class="ikony" role="group" aria-label="Ustawienia">
+      <button class="ikona" type="button" id="eksport" aria-label="Eksport" title="Eksport ustawień do pliku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4.5 19.5h15"/></svg></button>
+      <button class="ikona" type="button" id="import" aria-label="Import" title="Import ustawień z pliku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M4.5 19.5h15"/></svg></button>
+      <button class="ikona" type="button" id="drukuj-ikona" aria-label="Drukuj" title="Drukuj podsumowanie lub zapisz PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17.5H4V9h16v8.5h-3M7 14h10v6.5H7z"/></svg></button>
+      <button class="ikona" type="button" id="reset" aria-label="Reset" title="Reset do wartości startowych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5v5h5M5 9.5a8 8 0 1 1-1 4.5"/></svg></button>
+      <input type="file" id="plik" accept=".json,application/json" hidden aria-label="Plik z ustawieniami">
+    </div>
+  </div>
+  <div class="szer zakladki" role="tablist" aria-label="Ekrany">
+    <button type="button" role="tab" id="zak-kalkulator" aria-controls="ekran-kalkulator">Kalkulator</button>
+    <button type="button" role="tab" id="zak-prog" aria-controls="ekran-prog">Próg opłacalności</button>
+    <button type="button" role="tab" id="zak-ocena" aria-controls="ekran-ocena">Ocena jakościowa</button>
+    <button type="button" role="tab" id="zak-rekomendacja" aria-controls="ekran-rekomendacja">Rekomendacja</button>
+    <button type="button" role="tab" id="zak-podsumowanie" aria-controls="ekran-podsumowanie">Podsumowanie</button>
+  </div>
+</header>
+
+<main class="szer" id="tresc" tabindex="-1">
+  <p class="komunikat blad" id="blad-pol" role="alert" hidden></p>
+
+  <section class="ekran" id="ekran-kalkulator" role="tabpanel" aria-labelledby="zak-kalkulator">
+    <div class="kalkulator">
+      <form class="panel parametry" id="parametry" aria-label="Parametry" autocomplete="off"></form>
+      <div class="stos">
+        <div class="panel">
+          <h2 id="tytul-kosztow"></h2>
+          <p class="wtorne" id="zuzycie"></p>
+          <div id="wykres-kosztow"></div>
+        </div>
+        <div class="karty" id="karty"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-prog" role="tabpanel" aria-labelledby="zak-prog" hidden>
+    <h2>Od ilu urzędów wynajęte GPU (E) jest tańsze od API otwartych modeli (D)?</h2>
+    <p class="wtorne">Im więcej urzędów dzieli wynajęte GPU, tym mniej kosztuje nas obsługa każdego z nich. Pozostałe parametry pochodzą z ekranu „Kalkulator”.</p>
+    <div class="prog">
+      <div class="panel">
+        <h3>Koszt miesięczny jednego urzędu</h3>
+        <div id="wykres-progu"></div>
+        <div class="suwak">
+          <label for="suwak">Ile urzędów dzieli infrastrukturę: <strong id="suwak-wartosc"></strong></label>
+          <input type="range" id="suwak" min="1" max="500" step="1">
+        </div>
+      </div>
+      <div class="stos">
+        <div class="panel wynik-progu" id="wynik-progu"></div>
+        <div class="panel">
+          <table>
+            <caption id="podpis-odczytu"></caption>
+            <thead><tr><th scope="col">Linia na wykresie</th><th scope="col" class="liczba">zł/mies.</th></tr></thead>
+            <tbody id="odczyt"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-ocena" role="tabpanel" aria-labelledby="zak-ocena" hidden>
+    <h2>Ocena jakościowa wariantów</h2>
+    <p class="wtorne">Skala od 1 (słabo) do 5 (bardzo dobrze). Oceny i wagi startowe są subiektywne, dlatego warto je zmienić podczas rozmowy.</p>
+    <div class="stos">
+      <div class="panel przewijana"><table class="oceny" id="oceny"></table></div>
+      <p class="wtorne">Ocena kosztu = 1 + 4 × (koszt najtańszego wariantu ÷ koszt wariantu). Najtańszy wariant ma 5, a wielokrotnie droższy zbliża się do 1. Liczy się koszt miesięczny jednego urzędu z ekranu „Kalkulator”.</p>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-rekomendacja" role="tabpanel" aria-labelledby="zak-rekomendacja" hidden>
+    <div class="doradca">
+      <form class="panel stos" id="pytania">
+        <fieldset>
+          <legend>Jakie dane będzie przetwarzać AI?</legend>
+          <label class="opcja"><input type="radio" name="dane" value="publiczne"> Publiczne</label>
+          <label class="opcja"><input type="radio" name="dane" value="osobowe"> Osobowe</label>
+          <label class="opcja"><input type="radio" name="dane" value="niejawne"> Niejawne</label>
+        </fieldset>
+        <fieldset>
+          <legend>Czy instalacja musi być lokalna, w urzędzie?</legend>
+          <label class="opcja"><input type="radio" name="lokalnie" value="nie"> Nie</label>
+          <label class="opcja"><input type="radio" name="lokalnie" value="tak"> Tak</label>
+        </fieldset>
+        <fieldset>
+          <legend>Czy jest zespół do utrzymania GPU 24/7?</legend>
+          <label class="opcja"><input type="radio" name="zespol247" value="nie"> Nie</label>
+          <label class="opcja"><input type="radio" name="zespol247" value="tak"> Tak</label>
+        </fieldset>
+      </form>
+      <div class="stos" id="rekomendacja"></div>
+    </div>
+  </section>
+
+  <section class="ekran" id="ekran-podsumowanie" role="tabpanel" aria-labelledby="zak-podsumowanie" hidden>
+    <div class="naglowek-druku">
+      <p class="wtorne">W oknie drukowania wybierz „Zapisz jako PDF”.</p>
+      <button class="przycisk glowny" type="button" id="drukuj">Drukuj lub zapisz PDF</button>
+    </div>
+    <div class="dokument" id="dokument"></div>
+  </section>
+</main>
+
+<footer><div class="szer">Szacunki poglądowe. Nie stanowią oferty ani porady prawnej.</div></footer>
+<div id="pasek-wynikow" aria-hidden="true"></div>
+<div class="ukryte" id="ogloszenie" aria-live="polite"></div>
+<div class="powiadomienie" id="powiadomienie" role="status" hidden>
+  <span id="powiadomienie-tekst"></span>
+  <button type="button" id="cofnij">Cofnij</button>
+  <button type="button" id="zamknij">Zamknij</button>
+</div>
+
+<script id="model">
+'use strict';
+const Model = (() => {
+  const MAKS_URZEDOW_PROGU = 500;
+  const FORMAT_PLIKU = 'warianty-ai-w-urzedach';
+  const WERSJA_PLIKU = 1;
+  const DUZA_KWOTA = 1e9;
+
+  const WARIANTY = [
+    { id: 'A', nazwa: 'Serwer GPU w każdym urzędzie', krotko: 'Serwer w urzędzie' },
+    { id: 'B', nazwa: 'Własne data center dostawcy', krotko: 'Data center dostawcy', wspolny: true },
+    { id: 'C', nazwa: 'Globalny provider przez API (region UE)', krotko: 'Globalny provider, API' },
+    { id: 'D', nazwa: 'Otwarte modele przez API w chmurze PL/UE', krotko: 'Otwarte modele, API' },
+    { id: 'E', nazwa: 'Wynajęte GPU w chmurze', krotko: 'Wynajęte GPU', wspolny: true },
+  ];
+  const ID = WARIANTY.map(w => w.id);
+
+  // Ceny standardowe w USD za 1 mln tokenów z cenników platform.claude.com i developers.openai.com.
+  const DATA_CEN_C = '21 grudnia 2026';
+  const MODELE_C = [
+    { nazwa: 'Claude Opus 5.5', cenaWejsciaC: 4, cenaWyjsciaC: 20 },
+    { nazwa: 'GPT-6.3 Astra', cenaWejsciaC: 8, cenaWyjsciaC: 40 },
+  ];
+
+  const parametr = (grupa, klucz, nazwa, jednostka, domyslnie, zrodlo, min, max, calkowita = false) =>
+    ({ grupa, klucz, nazwa, jednostka, domyslnie, zrodlo, min, max, calkowita });
+
+  const PARAMETRY = [
+    { ...parametr('Cena i podział kosztów', 'cenaDlaUrzedu', 'Nasza cena dla urzędu', 'zł/mies.', null, 'Z', 0, DUZA_KWOTA), opcjonalny: true },
+    parametr('Cena i podział kosztów', 'urzedy', 'Ile urzędów dzieli infrastrukturę (tylko B i E)', '', 1, 'Z', 1, 10000, true),
+    parametr('Skala i użycie', 'urzednicy', 'Urzędnicy na urząd', 'osób', 50, 'Z', 1, 100000, true),
+    parametr('Skala i użycie', 'operacje', 'Operacje dziennie na osobę', '', 20, 'Z', 0, 100000),
+    parametr('Skala i użycie', 'dni', 'Dni robocze w miesiącu', 'dni', 21, 'Z', 0, 31),
+    parametr('Skala i użycie', 'tokenyNaOperacje', 'Tokeny na operację', '', 5000, 'Z', 0, 10000000),
+    parametr('Skala i użycie', 'udzialWejscia', 'Udział tokenów wejścia', '%', 80, 'Z', 0, 100),
+    parametr('Kurs i amortyzacja', 'kurs', 'Kurs USD/PLN', 'zł za 1 USD', 3.7, 'Z', 0, 1000),
+    parametr('Kurs i amortyzacja', 'amortyzacja', 'Okres amortyzacji', 'mies.', 36, 'Z', 1, 240, true),
+    parametr('C: globalny provider', 'cenaWejsciaC', 'Cena tokenów wejścia', 'USD za 1 mln', MODELE_C[0].cenaWejsciaC, 'R', 0, 100000),
+    parametr('C: globalny provider', 'cenaWyjsciaC', 'Cena tokenów wyjścia', 'USD za 1 mln', MODELE_C[0].cenaWyjsciaC, 'R', 0, 100000),
+    parametr('C: globalny provider', 'doplataUE', 'Dopłata za region UE', '%', 10, 'R', 0, 1000),
+    parametr('D: otwarte modele przez API', 'cenaWejsciaD', 'Cena tokenów wejścia', 'USD za 1 mln', 0.67, 'R', 0, 100000),
+    parametr('D: otwarte modele przez API', 'cenaWyjsciaD', 'Cena tokenów wyjścia', 'USD za 1 mln', 0.67, 'R', 0, 100000),
+    parametr('E: wynajęte GPU', 'najemE', 'Najem jednego GPU', 'zł/mies.', 4500, 'R', 0, DUZA_KWOTA),
+    parametr('E: wynajęte GPU', 'utrzymanieE', 'Utrzymanie', 'zł/mies.', 0, 'Z', 0, DUZA_KWOTA),
+    parametr('E: wynajęte GPU', 'minGpuE', 'Minimum GPU', 'szt.', 2, 'Z', 0, 10000, true),
+    parametr('A i B: zakup sprzętu', 'kartaGpu', 'Karta GPU', 'zł', 85000, 'R', 0, DUZA_KWOTA),
+    parametr('A i B: zakup sprzętu', 'resztaSerwera', 'Reszta serwera z jedną kartą', 'zł', 40000, 'Z', 0, DUZA_KWOTA),
+    parametr('A: serwer w urzędzie', 'serwisA', 'Prąd i serwis jednego serwera', 'zł/mies.', 1500, 'Z', 0, DUZA_KWOTA),
+    parametr('A: serwer w urzędzie', 'minGpuA', 'Minimum GPU na urząd', 'szt.', 1, 'Z', 0, 10000, true),
+    parametr('B: własne data center', 'budowaB', 'Budowa', 'zł', 1000000, 'Z', 0, DUZA_KWOTA),
+    parametr('B: własne data center', 'staleB', 'Koszty stałe z zespołem', 'zł/mies.', 60000, 'Z', 0, DUZA_KWOTA),
+    parametr('B: własne data center', 'pradB', 'Prąd na jedno GPU', 'zł/mies.', 500, 'Z', 0, DUZA_KWOTA),
+    parametr('B: własne data center', 'minGpuB', 'Minimum GPU', 'szt.', 2, 'Z', 0, 10000, true),
+    parametr('Wydajność GPU', 'przepustowosc', 'Przepustowość GPU, łącznie', 'tokenów/s', 3000, 'Z', 1, 10000000),
+    parametr('Wydajność GPU', 'godziny', 'Godziny pracy', 'godz./mies.', 168, 'Z', 1, 744),
+    parametr('Wydajność GPU', 'szczyt', 'Współczynnik szczytu', '×', 2, 'Z', 1, 1000),
+  ];
+
+  const KRYTERIA = [
+    { klucz: 'kontrola', nazwa: 'Kontrola nad danymi', waga: 20, oceny: { A: 5, B: 4, C: 2, D: 3, E: 4 } },
+    { klucz: 'jakosc', nazwa: 'Jakość modeli', waga: 15, oceny: { A: 3, B: 3, C: 5, D: 4, E: 3 } },
+    { klucz: 'utrzymanie', nazwa: 'Łatwość utrzymania', waga: 15, oceny: { A: 1, B: 1, C: 5, D: 5, E: 2 } },
+    { klucz: 'skalowalnosc', nazwa: 'Skalowalność', waga: 10, oceny: { A: 1, B: 3, C: 5, D: 5, E: 3 } },
+    { klucz: 'niezaleznosc', nazwa: 'Niezależność od dostawcy', waga: 5, oceny: { A: 5, B: 4, C: 2, D: 4, E: 4 } },
+    { klucz: 'szybkosc', nazwa: 'Szybkość startu', waga: 10, oceny: { A: 2, B: 1, C: 5, D: 5, E: 3 } },
+  ];
+  const KRYTERIUM_KOSZTU = { klucz: 'koszt', nazwa: 'Koszt', waga: 25 };
+  const WSZYSTKIE_KRYTERIA = [...KRYTERIA, KRYTERIUM_KOSZTU];
+  const RODZAJE_DANYCH = ['publiczne', 'osobowe', 'niejawne'];
+
+  const zTablicy = (elementy, klucz, wartosc) => Object.fromEntries(elementy.map(e => [klucz(e), wartosc(e)]));
+  const dlaWariantow = wartosc => zTablicy(ID, id => id, wartosc);
+
+  const stanDomyslny = () => ({
+    parametry: zTablicy(PARAMETRY, p => p.klucz, p => p.domyslnie),
+    wagi: zTablicy(WSZYSTKIE_KRYTERIA, k => k.klucz, k => k.waga),
+    oceny: dlaWariantow(id => zTablicy(KRYTERIA, k => k.klucz, k => k.oceny[id])),
+    odpowiedzi: { dane: 'osobowe', lokalnie: false, zespol247: false },
+  });
+
+  // ---------- Koszty ----------
+
+  // Margines chroni przed doliczeniem karty, gdy iloraz wychodzi 3,0000000000000004 zamiast 3.
+  const zaokraglijGpu = iloraz => Math.ceil(iloraz - 1e-9);
+  const pojemnoscGpu = p => p.przepustowosc * 3600 * p.godziny / p.szczyt;
+  const liczbaGpu = (tokeny, minimum, p) => Math.max(minimum, zaokraglijGpu(tokeny / pojemnoscGpu(p)));
+
+  function kosztApi(tokeny, cenaWejscia, cenaWyjscia, p) {
+    const mln = tokeny / 1e6;
+    const wejscie = mln * p.udzialWejscia / 100;
+    return (wejscie * cenaWejscia + (mln - wejscie) * cenaWyjscia) * p.kurs;
+  }
+
+  function policz(p) {
+    const tokenyUrzedu = p.urzednicy * p.operacje * p.dni * p.tokenyNaOperacje;
+    const tokeny = p.urzedy * tokenyUrzedu;
+    const serwer = p.kartaGpu + p.resztaSerwera;
+    const gpuA = p.urzedy * liczbaGpu(tokenyUrzedu, p.minGpuA, p);
+    const gpuB = liczbaGpu(tokeny, p.minGpuB, p);
+    const gpuE = liczbaGpu(tokeny, p.minGpuE, p);
+    const nakladB = p.budowaB + gpuB * serwer;
+
+    const wariant = (miesiecznie, naklad, gpu) => ({
+      miesiecznie, naklad, gpu,
+      obciazenie: gpu ? tokeny / (gpu * pojemnoscGpu(p)) : null,
+    });
+    return {
+      tokeny,
+      warianty: {
+        A: wariant(gpuA * (serwer / p.amortyzacja + p.serwisA), gpuA * serwer, gpuA),
+        B: wariant(nakladB / p.amortyzacja + p.staleB + gpuB * p.pradB, nakladB, gpuB),
+        C: wariant(kosztApi(tokeny, p.cenaWejsciaC, p.cenaWyjsciaC, p) * (1 + p.doplataUE / 100), 0, null),
+        D: wariant(kosztApi(tokeny, p.cenaWejsciaD, p.cenaWyjsciaD, p), 0, null),
+        E: wariant(gpuE * p.najemE + p.utrzymanieE, 0, gpuE),
+      },
+    };
+  }
+
+  // Karty B i E są wspólne, więc ich liczby nie dzieli się na urzędy. W A każdy urząd ma własne.
+  function naJedenUrzad(p) {
+    const { tokeny, warianty } = policz(p);
+    const naUrzad = ({ id, wspolny }) => {
+      const { miesiecznie, naklad, gpu, obciazenie } = warianty[id];
+      const koszt = miesiecznie / p.urzedy;
+      const zarobek = p.cenaDlaUrzedu === null ? null : p.cenaDlaUrzedu - koszt;
+      return {
+        miesiecznie: koszt, wOkresie: koszt * p.amortyzacja,
+        zarobek, zarobekWOkresie: zarobek === null ? null : zarobek * p.amortyzacja,
+        naklad: naklad / p.urzedy, nakladLacznie: naklad,
+        gpu: wspolny || gpu === null ? gpu : gpu / p.urzedy, obciazenie,
+      };
+    };
+    return { tokeny: tokeny / p.urzedy, warianty: zTablicy(WARIANTY, w => w.id, naUrzad) };
+  }
+
+  const modelC = p => MODELE_C.find(m =>
+    m.cenaWejsciaC === p.cenaWejsciaC && m.cenaWyjsciaC === p.cenaWyjsciaC) ?? null;
+  const kosztyModeliC = p => MODELE_C.map(m =>
+    ({ nazwa: m.nazwa, miesiecznie: naJedenUrzad({ ...p, ...m }).warianty.C.miesiecznie }));
+
+  const miesieczne = wyniki => dlaWariantow(id => wyniki.warianty[id].miesiecznie);
+  const najtanszy = koszty => ID.reduce((a, b) => (koszty[b] < koszty[a] ? b : a));
+
+  // ---------- Próg opłacalności ----------
+
+  const seriaKosztow = p => Array.from({ length: MAKS_URZEDOW_PROGU }, (_, i) =>
+    ({ urzedy: i + 1, ...miesieczne(naJedenUrzad({ ...p, urzedy: i + 1 })) }));
+
+  function powodBrakuProgu(tokeny, kosztMlnE, kosztMlnD) {
+    if (tokeny === 0) return 'brakZuzycia';
+    return kosztMlnE >= kosztMlnD ? 'pelneGpuDrozsze' : 'pozaZakresem';
+  }
+
+  function progOplacalnosci(p, seria = seriaKosztow(p)) {
+    const kosztMlnE = p.najemE / (pojemnoscGpu(p) / 1e6);
+    const kosztMlnD = kosztApi(1e6, p.cenaWejsciaD, p.cenaWyjsciaD, p);
+    const pierwszy = seria.find(s => s.E < s.D)?.urzedy ?? null;
+    const ostatniDrozszy = seria.findLast(s => s.E >= s.D)?.urzedy ?? 0;
+    const staly = ostatniDrozszy < MAKS_URZEDOW_PROGU ? ostatniDrozszy + 1 : null;
+    const powod = pierwszy ? null : powodBrakuProgu(policz(p).tokeny, kosztMlnE, kosztMlnD);
+    return { pierwszy, staly, powod, kosztMlnE, kosztMlnD };
+  }
+
+  // ---------- Ocena i rekomendacja ----------
+
+  function ocenyKosztu(koszty) {
+    const minimum = Math.min(...Object.values(koszty));
+    const ocena = koszt => (koszt === minimum ? 5 : 1 + 4 * minimum / koszt);
+    return zTablicy(Object.keys(koszty), id => id, id => ocena(koszty[id]));
+  }
+
+  const sumaWag = wagi => Object.values(wagi).reduce((a, b) => a + b, 0);
+
+  function pelneOceny(stan, wyniki) {
+    const koszt = ocenyKosztu(miesieczne(wyniki));
+    return dlaWariantow(id => ({ ...stan.oceny[id], koszt: koszt[id] }));
+  }
+
+  function wynikiWazone(stan, wyniki) {
+    const suma = sumaWag(stan.wagi);
+    if (suma === 0) return null;
+    const oceny = pelneOceny(stan, wyniki);
+    return dlaWariantow(id =>
+      WSZYSTKIE_KRYTERIA.reduce((s, k) => s + stan.wagi[k.klucz] * oceny[id][k.klucz], 0) / suma);
+  }
+
+  function wykluczenia({ dane, lokalnie }) {
+    const powody = {};
+    const wyklucz = (ids, powod) => ids.forEach(id => (powody[id] ??= []).push(powod));
+    if (dane === 'niejawne') wyklucz(['C', 'D', 'E'], 'informacje niejawne');
+    if (lokalnie) wyklucz(['B', 'C', 'D', 'E'], 'wymóg instalacji lokalnej');
+    return powody;
+  }
+
+  function komunikatyRekomendacji({ dane }, wyniki) {
+    const komunikaty = [];
+    if (dane === 'niejawne') komunikaty.push('Informacje niejawne: wymagane osobne, akredytowane środowisko.');
+    if (!wyniki) komunikaty.push('Suma wag wynosi 0. Ustaw co najmniej jedną wagę na ekranie „Ocena jakościowa”.');
+    return komunikaty;
+  }
+
+  function rekomenduj(stan, wynikiKosztow) {
+    const wyniki = wynikiWazone(stan, wynikiKosztow);
+    const koszty = miesieczne(wynikiKosztow);
+    const wykluczone = wykluczenia(stan.odpowiedzi);
+    const lepszy = (a, b) => {
+      const roznica = wyniki[b] - wyniki[a];
+      return Math.abs(roznica) > 1e-9 ? roznica : koszty[a] - koszty[b];
+    };
+    const ranking = wyniki ? ID.filter(id => !wykluczone[id]).sort(lepszy) : [];
+    const brakZespolu = 'Ten wariant wymaga utrzymania GPU 24/7, a nie ma do tego zespołu.';
+    return {
+      wyniki, wykluczone, ranking,
+      ostrzezenia: stan.odpowiedzi.zespol247 ? {} : { B: brakZespolu, E: brakZespolu },
+      komunikaty: komunikatyRekomendacji(stan.odpowiedzi, wyniki),
+      pierwszy: ranking[0] ?? null,
+      drugi: ranking[1] ?? null,
+    };
+  }
+
+  function roznicePunktow(stan, wynikiKosztow, pierwszy, drugi) {
+    const oceny = pelneOceny(stan, wynikiKosztow);
+    const suma = sumaWag(stan.wagi);
+    return WSZYSTKIE_KRYTERIA.map(({ klucz, nazwa }) => ({
+      nazwa,
+      ocenaPierwszego: oceny[pierwszy][klucz],
+      ocenaDrugiego: oceny[drugi][klucz],
+      punkty: stan.wagi[klucz] * (oceny[pierwszy][klucz] - oceny[drugi][klucz]) / suma,
+    })).sort((a, b) => b.punkty - a.punkty);
+  }
+
+  // ---------- Walidacja, eksport, import ----------
+
+  // „85.000” może znaczyć 85 albo 85 tysięcy, dlatego taki zapis jest odrzucany.
+  function czytajLiczbe(tekst) {
+    const zwarty = String(tekst).replace(/\s/g, '');
+    const dwuznaczny = /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(zwarty);
+    if (dwuznaczny || !/^-?\d+([.,]\d+)?$/.test(zwarty)) return NaN;
+    return Number(zwarty.replace(',', '.'));
+  }
+
+  const formatLimitu = v => v.toLocaleString('pl-PL');
+  function bladZakresu(v, min, max, calkowita) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return 'Wpisz liczbę, na przykład 85 000 albo 3,70.';
+    if (v < 0) return 'Wartość nie może być ujemna.';
+    if (v < min) return `Najmniejsza dozwolona wartość to ${formatLimitu(min)}.`;
+    if (v > max) return `Największa dozwolona wartość to ${formatLimitu(max)}.`;
+    if (calkowita && !Number.isInteger(v)) return 'Wpisz liczbę całkowitą.';
+    return null;
+  }
+  const czytajParametr = (p, tekst) => (p.opcjonalny && !tekst.trim() ? null : czytajLiczbe(tekst));
+  const bladParametru = (p, v) => (p.opcjonalny && v === null ? null : bladZakresu(v, p.min, p.max, p.calkowita));
+  const bladWagi = v => bladZakresu(v, 0, 100, false);
+  const bladOceny = v => bladZakresu(v, 1, 5, true);
+
+  const doPliku = stan => ({ format: FORMAT_PLIKU, wersja: WERSJA_PLIKU, ...structuredClone(stan) });
+
+  function wczytajStan(plik) {
+    if (plik?.format !== FORMAT_PLIKU || plik.wersja !== WERSJA_PLIKU) {
+      return { stan: null, bledy: ['To nie jest plik ustawień tej aplikacji.'] };
+    }
+    const bledy = [];
+    const sprawdz = (nazwa, wartosc, blad) => {
+      if (blad) bledy.push(`${nazwa}: ${blad}`);
+      return wartosc;
+    };
+    const parametry = zTablicy(PARAMETRY, p => p.klucz, p => {
+      const v = plik.parametry?.[p.klucz];
+      return sprawdz(p.nazwa, v, bladParametru(p, v));
+    });
+    const wagi = zTablicy(WSZYSTKIE_KRYTERIA, k => k.klucz, k => {
+      const v = plik.wagi?.[k.klucz];
+      return sprawdz(`Waga „${k.nazwa}”`, v, bladWagi(v));
+    });
+    const oceny = dlaWariantow(id => zTablicy(KRYTERIA, k => k.klucz, k => {
+      const v = plik.oceny?.[id]?.[k.klucz];
+      return sprawdz(`Ocena ${id} „${k.nazwa}”`, v, bladOceny(v));
+    }));
+    const odpowiedzi = wczytajOdpowiedzi(plik.odpowiedzi, sprawdz);
+    return { stan: bledy.length ? null : { parametry, wagi, oceny, odpowiedzi }, bledy };
+  }
+
+  function wczytajOdpowiedzi(zPliku, sprawdz) {
+    const { dane, lokalnie, zespol247 } = zPliku ?? {};
+    const bladTakNie = v => (typeof v === 'boolean' ? null : 'brak odpowiedzi tak lub nie.');
+    return {
+      dane: sprawdz('Rodzaj danych', dane, RODZAJE_DANYCH.includes(dane) ? null : 'nieznana wartość.'),
+      lokalnie: sprawdz('Instalacja lokalna', lokalnie, bladTakNie(lokalnie)),
+      zespol247: sprawdz('Zespół 24/7', zespol247, bladTakNie(zespol247)),
+    };
+  }
+
+  return {
+    MODELE_C, DATA_CEN_C, modelC, kosztyModeliC,
+    WARIANTY, PARAMETRY, KRYTERIA, WSZYSTKIE_KRYTERIA, MAKS_URZEDOW_PROGU,
+    stanDomyslny, policz, naJedenUrzad, miesieczne, najtanszy, pojemnoscGpu, zaokraglijGpu, seriaKosztow, progOplacalnosci,
+    ocenyKosztu, pelneOceny, sumaWag, wynikiWazone, rekomenduj, roznicePunktow,
+    czytajLiczbe, czytajParametr, bladParametru, bladWagi, doPliku, wczytajStan,
+  };
+})();
+</script>
+
+<script id="interfejs">
+'use strict';
+(() => {
+  const KLUCZ_USTAWIEN = 'warianty-ai.ustawienia.ceny-2026-12';
+  const KLUCZ_EKRANU = 'warianty-ai.ekran';
+  const ZRODLA = {
+    R: { opis: 'cena rynkowa, do weryfikacji', klasa: 'rynkowa' },
+    Z: { opis: 'założenie', klasa: 'zalozenie' },
+  };
+  const { WARIANTY, PARAMETRY, KRYTERIA, WSZYSTKIE_KRYTERIA } = Model;
+  const wariantPoId = Object.fromEntries(WARIANTY.map(w => [w.id, w]));
+
+  const $ = id => document.getElementById(id);
+  const domyslny = Model.stanDomyslny();
+  let stan = odczytajZapisany() ?? Model.stanDomyslny();
+  let stanDoCofniecia = null;
+  let zegarPowiadomienia = 0;
+  let seria = [];
+  let prog = null;
+  let urzedyOdczytu = 1;
+  const widoczneLinie = new Set(['D', 'E']);
+  const bledyPol = new Set();
+
+  // ---------- Formatowanie ----------
+
+  const liczba = (v, miejsca = 0, minimum = 0) =>
+    v.toLocaleString('pl-PL', { maximumFractionDigits: miejsca, minimumFractionDigits: minimum });
+  const zl = v => (v !== 0 && Math.abs(v) < 100 ? liczba(v, 2, 2) : liczba(v)) + '\u00a0zł';
+  const punkty = v => liczba(v, 2, 2);
+  const urzedow = n => (n === 1 ? '1 urzędu' : `${liczba(n)} urzędów`);
+  const przyUrzedach = n => (n === 1 ? '1 urzędzie' : `${liczba(n)} urzędach`);
+  const znamyCene = () => stan.parametry.cenaDlaUrzedu !== null;
+  const opisCeny = () => (znamyCene() ? `Nasza cena dla urzędu: ${zl(stan.parametry.cenaDlaUrzedu)} miesięcznie.` : '');
+  function opisZarobku(kwota) {
+    if (kwota === null) return '';
+    return kwota < 0 ? `Dopłacamy ${zl(-kwota)} miesięcznie.` : `Zarabiamy ${zl(kwota)} miesięcznie.`;
+  }
+  const znak = id => `<span class="znak z${id}">${id}</span>`;
+  const zeZnakiem = (id, tekst = wariantPoId[id].nazwa) => `<span class="nazwa">${znak(id)}<span>${tekst}</span></span>`;
+  const mlnTokenow = tokeny => `${liczba(tokeny / 1e6, 2)} mln tokenów`;
+  const akapityHtml = akapity => akapity.map(a => `<p>${a}</p>`).join('');
+  const lista = pozycje => `<ul class="uzasadnienie">${pozycje.map(p => `<li>${p}</li>`).join('')}</ul>`;
+
+  // ---------- Pamięć przeglądarki ----------
+
+  function odczytajZapisany() {
+    try {
+      return Model.wczytajStan(JSON.parse(localStorage.getItem(KLUCZ_USTAWIEN))).stan;
+    } catch { return null; }
+  }
+  function zapisz(klucz, wartosc) {
+    try { localStorage.setItem(klucz, wartosc); } catch { /* aplikacja działa też bez pamięci przeglądarki */ }
+  }
+  function odczytajEkran() {
+    try { return localStorage.getItem(KLUCZ_EKRANU); } catch { return null; }
+  }
+
+  // ---------- Pola parametrów i wag ----------
+
+  function poleParametru(p) {
+    return `<div class="pole">
+      <label for="p-${p.klucz}">${p.nazwa}</label>
+      <input id="p-${p.klucz}" data-parametr="${p.klucz}" type="text" inputmode="decimal" aria-describedby="z-${p.klucz} j-${p.klucz} b-${p.klucz}">
+      <span class="zrodlo ${ZRODLA[p.zrodlo].klasa}" id="z-${p.klucz}"></span>
+      <span class="jednostka" id="j-${p.klucz}">${p.jednostka}</span>
+      <span class="opis-bledu" id="b-${p.klucz}" hidden></span>
+    </div>`;
+  }
+
+  function wyborModeluC() {
+    const przyciski = Model.MODELE_C.map((m, i) =>
+      `<button class="przycisk" type="button" data-model-c="${i}">${m.nazwa}</button>`).join('');
+    return `<div class="grupa" role="group" aria-label="Model w wariancie C">${przyciski}</div>
+      <p class="wtorne drobne">Przycisk wpisuje ceny standardowe z cennika z ${Model.DATA_CEN_C}. Dopłatę za region UE aplikacja dolicza osobno.</p>`;
+  }
+
+  function zbudujParametry() {
+    const grupy = Object.entries(Object.groupBy(PARAMETRY, p => p.grupa));
+    $('parametry').innerHTML = grupy.map(([nazwa, pola], i) =>
+      `<details ${i < (telefon.matches ? 2 : 4) ? 'open' : ''}><summary>${nazwa}</summary>${pola[0].klucz === 'cenaWejsciaC' ? wyborModeluC() : ''}${pola.map(poleParametru).join('')}</details>`).join('');
+  }
+
+  const wartoscPola = v => (v === null ? '' : liczba(v, 6));
+  function wpiszParametr(p) {
+    const pole = $(`p-${p.klucz}`);
+    pole.value = wartoscPola(stan.parametry[p.klucz]);
+    pokazBladPola(pole, null);
+  }
+  function wpiszWage(klucz) {
+    const pole = $(`w-${klucz}`);
+    pole.value = wartoscPola(stan.wagi[klucz]);
+    pokazBladPola(pole, null);
+  }
+
+  function wpiszStanDoPol() {
+    PARAMETRY.forEach(wpiszParametr);
+    WSZYSTKIE_KRYTERIA.forEach(k => wpiszWage(k.klucz));
+    document.querySelectorAll('[data-ocena]').forEach(pole => {
+      const [id, klucz] = pole.dataset.ocena.split('-');
+      pole.value = stan.oceny[id][klucz];
+    });
+    const { dane, lokalnie, zespol247 } = stan.odpowiedzi;
+    const pytania = $('pytania').elements;
+    pytania.dane.value = dane;
+    pytania.lokalnie.value = lokalnie ? 'tak' : 'nie';
+    pytania.zespol247.value = zespol247 ? 'tak' : 'nie';
+  }
+
+  function pokazBladPola(pole, blad) {
+    pole.setAttribute('aria-invalid', blad ? 'true' : 'false');
+    const opis = $(`b-${pole.id.slice(2)}`);
+    if (pole.dataset.parametr) {
+      opis.textContent = blad ?? '';
+      opis.hidden = !blad;
+    } else {
+      pole.title = blad ?? '';
+    }
+    if (blad) bledyPol.add(pole.id); else bledyPol.delete(pole.id);
+    pokazBladOgolny();
+  }
+
+  function pokazBladOgolny() {
+    const nazwy = [...bledyPol].map(id => {
+      const klucz = id.slice(2);
+      if (id.startsWith('w-')) return `waga „${WSZYSTKIE_KRYTERIA.find(k => k.klucz === klucz).nazwa}”`;
+      const p = PARAMETRY.find(x => x.klucz === klucz);
+      return `„${p.nazwa}” (${p.grupa})`;
+    });
+    $('blad-pol').hidden = !nazwy.length;
+    const tekst = nazwy.length
+      ? `Popraw pole: ${nazwy.join(', ')}. Do tego czasu wyniki używają ostatniej poprawnej wartości.` : '';
+    if ($('blad-pol').textContent !== tekst) $('blad-pol').textContent = tekst;
+  }
+
+  function przyjmijWartosc(pole, wartosc, blad, zapiszWartosc) {
+    pokazBladPola(pole, blad);
+    if (blad) return;
+    zapiszWartosc(wartosc);
+    odswiez();
+  }
+
+  // ---------- Wykres słupkowy ----------
+
+  const telefon = window.matchMedia('(max-width: 600px)');
+  // Na telefonie nazwa stoi nad słupkiem, bo obok zmieściłaby się tylko nieczytelnie mała.
+  const ukladSlupkow = () => (telefon.matches
+    ? { szer: 330, poczatek: 1, szerokosc: 235, wiersz: 58, odGory: 26, grubosc: 20, nazwa: { x: 0, dy: -8, kotwica: 'start' } }
+    : { szer: 860, poczatek: 250, szerokosc: 480, wiersz: 42, odGory: 8, grubosc: 24, nazwa: { x: 236, dy: 18, kotwica: 'end' } });
+
+  function wykresSlupkowy(koszty) {
+    const { szer, poczatek, szerokosc, wiersz, odGory, grubosc, nazwa: podpis } = ukladSlupkow();
+    const maksimum = Math.max(...Object.values(koszty)) || 1;
+    const slupki = WARIANTY.map(({ id, krotko, nazwa }, i) => {
+      const y = i * wiersz + odGory, dlugosc = Math.max(2, koszty[id] / maksimum * szerokosc), r = Math.min(4, dlugosc / 2);
+      return `<g class="slupek"><title>${nazwa}: ${zl(koszty[id])} miesięcznie</title>
+        <rect x="0" y="${i * wiersz + 2}" width="${szer}" height="${wiersz - 6}" fill="transparent"/>
+        <text x="${podpis.x}" y="${y + podpis.dy}" text-anchor="${podpis.kotwica}"><tspan font-weight="700">${id}</tspan>  ${krotko}</text>
+        <path fill="var(--w${id})" d="M${poczatek} ${y}h${dlugosc - r}q${r} 0 ${r} ${r}v${grubosc - 2 * r}q0 ${r} ${-r} ${r}h${r - dlugosc}z"/>
+        <text x="${poczatek + dlugosc + 9}" y="${y + grubosc / 2 + 6}" font-weight="600">${zl(koszty[id])}</text></g>`;
+    }).join('');
+    const opis = WARIANTY.map(w => `${w.id} ${zl(koszty[w.id])}`).join(', ');
+    return `<svg viewBox="0 0 ${szer} ${WARIANTY.length * wiersz + 4}" role="img" aria-label="Koszt miesięczny: ${opis}">
+      ${slupki}${telefon.matches ? '' : `<line x1="${poczatek}" x2="${poczatek}" y1="2" y2="${WARIANTY.length * wiersz}" stroke="var(--linia-mocna)"/>`}</svg>`;
+  }
+
+  // ---------- Kalkulator ----------
+
+  function kartaWariantu({ id, nazwa, wspolny }, w, najtanszy) {
+    const { urzedy } = stan.parametry;
+    const fakt = (etykieta, wartosc) => `<div><dt>${etykieta}</dt><dd>${wartosc}</dd></div>`;
+    const gpu = w.gpu === null ? '' : fakt(wspolny && urzedy > 1 ? 'Liczba GPU (wspólne)' : 'Liczba GPU', `${liczba(w.gpu)} szt.`)
+      + (w.obciazenie === null ? '' : fakt('Obciążenie GPU', `${liczba(w.obciazenie * 100, 1)}%`));
+    return `<article class="karta ${id === najtanszy ? 'najtansza' : ''}">
+      <h3 class="nazwa">${znak(id)}<span>${nazwa}</span></h3>
+      <p class="kwota">${zl(w.miesiecznie)} <small>/ mies.</small></p>
+      ${znamyCene() ? `<p class="zarobek ${w.zarobek < 0 ? 'strata' : ''}">${opisZarobku(w.zarobek)}</p>` : ''}
+      <dl class="fakty">
+        ${fakt(`Koszt w ${liczba(stan.parametry.amortyzacja)} mies.`, zl(w.wOkresie))}
+        ${znamyCene() ? fakt(`Zarobek w ${liczba(stan.parametry.amortyzacja)} mies.`, zl(w.zarobekWOkresie)) : ''}
+        ${fakt('Nakład początkowy', zl(w.naklad))}
+        ${wspolny && urzedy > 1 && w.nakladLacznie ? fakt(`Nakład za ${liczba(urzedy)} urzędów`, zl(w.nakladLacznie)) : ''}${gpu}
+        ${id === 'C' ? Model.kosztyModeliC(stan.parametry).map(m => fakt(m.nazwa, zl(m.miesiecznie))).join('') : ''}
+      </dl>${id === najtanszy ? '<span class="plakietka">Najtańszy</span>' : ''}</article>`;
+  }
+
+  const opisPodzialu = () => (stan.parametry.urzedy === 1
+    ? 'Infrastruktura B i E pracuje tylko dla tego urzędu.'
+    : `Koszt infrastruktury B i E dzielimy na ${liczba(stan.parametry.urzedy)} urzędów.`);
+
+  function rysujKalkulator(wyniki) {
+    const koszty = Model.miesieczne(wyniki);
+    const najtanszy = Model.najtanszy(koszty);
+    $('tytul-kosztow').textContent = 'Koszt miesięczny jednego urzędu';
+    $('zuzycie').textContent = `Zużycie jednego urzędu: ${mlnTokenow(wyniki.tokeny)}. ${opisCeny()} ${opisPodzialu()}`;
+    $('wykres-kosztow').innerHTML = wykresSlupkowy(koszty);
+    $('karty').innerHTML = WARIANTY.map(w => kartaWariantu(w, wyniki.warianty[w.id], najtanszy)).join('');
+    PARAMETRY.forEach(p => {
+      const zmieniony = !p.opcjonalny && stan.parametry[p.klucz] !== p.domyslnie;
+      const opis = stan.parametry[p.klucz] === null ? 'opcjonalnie' : ZRODLA[p.zrodlo].opis;
+      $(`z-${p.klucz}`).textContent = opis + (zmieniony ? `, zmienione z ${wartoscPola(p.domyslnie)}` : '');
+    });
+    const model = Model.modelC(stan.parametry);
+    document.querySelectorAll('[data-model-c]').forEach(b =>
+      b.setAttribute('aria-pressed', String(Model.MODELE_C[b.dataset.modelC] === model)));
+    $('pasek-wynikow').innerHTML = WARIANTY.map(({ id }) =>
+      `<span class="${id === najtanszy ? 'tani' : ''}">${znak(id)}${zl(koszty[id])}</span>`).join('');
+    const ogloszenie = `Dla jednego urzędu najtańszy jest wariant ${najtanszy}: ${zl(koszty[najtanszy])} miesięcznie.`;
+    if ($('ogloszenie').textContent !== ogloszenie) $('ogloszenie').textContent = ogloszenie;
+  }
+
+  // ---------- Próg opłacalności ----------
+
+  const POLE_LAPTOP = { szer: 900, wys: 440, lewo: 96, prawo: 40, gora: 26, dol: 48 };
+  const POLE_TELEFON = { szer: 330, wys: 320, lewo: 66, prawo: 24, gora: 26, dol: 48 };
+  const pole = () => (telefon.matches ? POLE_TELEFON : POLE_LAPTOP);
+  const xUrzedow = n => pole().lewo + (n - 1) / (Model.MAKS_URZEDOW_PROGU - 1) * (pole().szer - pole().lewo - pole().prawo);
+
+  function krokOsi(maksimum) {
+    const surowy = maksimum / 5;
+    const rzad = 10 ** Math.floor(Math.log10(surowy));
+    return [1, 2, 2.5, 5, 10].map(m => m * rzad).find(k => k >= surowy);
+  }
+
+  function rozsunEtykiety(etykiety, odstep) {
+    etykiety.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < etykiety.length; i++) etykiety[i].y = Math.max(etykiety[i].y, etykiety[i - 1].y + odstep);
+    const nadmiar = Math.max(0, (etykiety.at(-1)?.y ?? 0) - (pole().wys - pole().dol));
+    return etykiety.map(e => ({ ...e, y: e.y - nadmiar }));
+  }
+
+  function osieWykresu(gora, y) {
+    const krok = krokOsi(gora), linie = [];
+    for (let v = 0; v <= gora * 1.0001; v += krok) {
+      linie.push(`<line x1="${pole().lewo}" x2="${pole().szer - pole().prawo}" y1="${y(v)}" y2="${y(v)}" stroke="var(--linia)"/>
+        <text class="os" x="${pole().lewo - 10}" y="${y(v) + 5}" text-anchor="end">${liczba(v, 2)}</text>`);
+    }
+    const podpisy = [1, 100, 200, 300, 400, 500].map(n =>
+      `<text class="os" x="${xUrzedow(n)}" y="${pole().wys - pole().dol + 21}" text-anchor="middle">${n}</text>`);
+    return linie.join('') + podpisy.join('') + `<text class="os" x="${pole().lewo - 10}" y="13" text-anchor="end">zł/mies.</text>
+      <text class="os" x="${(pole().lewo + pole().szer - pole().prawo) / 2}" y="${pole().wys - 5}" text-anchor="middle">ile urzędów dzieli infrastrukturę</text>`;
+  }
+
+  function znacznikProgu(y) {
+    const n = prog.staly ?? prog.pierwszy;
+    if (!prog.pierwszy || !widoczneLinie.has('E')) return '';
+    const x = xUrzedow(n), poPrawej = x < pole().szer / 2;
+    return `<line x1="${x}" x2="${x}" y1="${pole().gora}" y2="${pole().wys - pole().dol}" stroke="var(--tekst-2)" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <circle cx="${x}" cy="${y(seria[n - 1].E)}" r="6" fill="var(--wE)" stroke="#fff" stroke-width="2"/>
+      <text x="${x + (poPrawej ? 8 : -8)}" y="${pole().gora + 20}" text-anchor="${poPrawej ? 'start' : 'end'}" font-weight="600">Próg: ${n}</text>`;
+  }
+
+  function wykresLiniowy() {
+    const linie = WARIANTY.filter(w => widoczneLinie.has(w.id));
+    const maksimum = Math.max(0, ...linie.flatMap(w => seria.map(s => s[w.id]))) || 1;
+    const krok = krokOsi(maksimum);
+    const gora = Math.ceil(maksimum / krok - 1e-9) * krok;
+    const y = v => pole().wys - pole().dol - v / gora * (pole().wys - pole().dol - pole().gora);
+    const przebiegi = linie.map(({ id }) => `<polyline fill="none" stroke="var(--w${id})" stroke-width="2.5" stroke-linejoin="round" points="${
+      seria.map(s => `${xUrzedow(s.urzedy).toFixed(1)},${y(s[id]).toFixed(1)}`).join(' ')}"/>`).join('');
+    const etykiety = rozsunEtykiety(linie.map(({ id }) => ({ id, y: y(seria.at(-1)[id]) })), 18).map(e =>
+      `<text x="${pole().szer - pole().prawo + 9}" y="${e.y + 5}" font-weight="700">${e.id}</text>`).join('');
+    const x = xUrzedow(urzedyOdczytu);
+    const odczyt = `<line x1="${x}" x2="${x}" y1="${pole().gora}" y2="${pole().wys - pole().dol}" stroke="var(--tekst)" stroke-width="1"/>`
+      + linie.map(({ id }) => `<circle cx="${x}" cy="${y(seria[urzedyOdczytu - 1][id])}" r="5" fill="var(--w${id})" stroke="#fff" stroke-width="2"/>`).join('');
+    return `<svg viewBox="0 0 ${pole().szer} ${pole().wys}" role="img" aria-label="Koszt miesięczny jednego urzędu w wariantach ${linie.map(w => w.id).join(', ')}, gdy infrastrukturę dzieli 1–500 urzędów. Wartości podaje tabela obok, a liczbę urzędów wybiera suwak.">
+      ${osieWykresu(gora, y)}${przebiegi}${odczyt}${znacznikProgu(y)}${etykiety}</svg>`;
+  }
+
+  function opisWarunkuProgu() {
+    if (prog.kosztMlnD === 0) return '';
+    const p = stan.parametry;
+    const granicznyNajem = prog.kosztMlnD * Model.pojemnoscGpu(p) / 1e6;
+    const granicznaPrzepustowosc = p.przepustowosc * prog.kosztMlnE / prog.kosztMlnD;
+    return `Próg mógłby się pojawić dopiero wtedy, gdy najem GPU spadnie poniżej około ${zl(granicznyNajem)} miesięcznie
+      albo przepustowość GPU przekroczy około ${liczba(granicznaPrzepustowosc)} tokenów/s. Pozostałe założenia zostają wtedy bez zmian.`;
+  }
+
+  function wyjasnienieBrakuProgu() {
+    const ostatni = seria.at(-1);
+    const opisy = {
+      brakZuzycia: ['Zużycie wynosi 0 tokenów, więc wariant D nic nie kosztuje. Wariant E nie może być od niego tańszy.'],
+      pelneGpuDrozsze: [
+        `Nawet w pełni obciążone GPU w wariancie E kosztuje ${zl(prog.kosztMlnE)} za 1 mln tokenów. Wariant D kosztuje ${zl(prog.kosztMlnD)} za 1 mln tokenów.`,
+        'Kolejne urzędy tego nie zmienią, bo wraz ze zużyciem trzeba dokładać następne GPU.', opisWarunkuProgu()],
+      pozaZakresem: [
+        `Przy 500 urzędach jeden urząd kosztuje ${zl(ostatni.E)} miesięcznie w wariancie E i ${zl(ostatni.D)} w wariancie D.`,
+        'W pełni obciążone GPU jest tańsze niż D, ale zakres 500 urzędów nie wystarcza, aby pokryć stałe koszty E.'],
+    };
+    return opisy[prog.powod].filter(Boolean);
+  }
+
+  function opisProgu() {
+    const { pierwszy, staly } = prog;
+    if (!pierwszy) return { tytul: 'Brak progu przy tych założeniach', akapity: wyjasnienieBrakuProgu() };
+    if (!staly) {
+      return { tytul: `Wariant E bywa tańszy od D, pierwszy raz dla ${urzedow(pierwszy)}`,
+        akapity: ['Do 500 urzędów nie ma punktu, od którego E jest tańsze na stałe. Każde dołożone GPU podnosi koszt E skokowo.'] };
+    }
+    const akapity = [`Przy ${przyUrzedach(staly)} jeden urząd kosztuje ${zl(seria[staly - 1].E)} miesięcznie w wariancie E i ${zl(seria[staly - 1].D)} w wariancie D.`];
+    if (pierwszy < staly) akapity.push(`Wariant E jest tańszy także wcześniej, pierwszy raz dla ${urzedow(pierwszy)}. Dołożenie kolejnego GPU odwraca jednak na chwilę tę relację.`);
+    return { tytul: `Od ${urzedow(staly)} wariant E jest tańszy od D`, akapity };
+  }
+
+  function rysujOdczyt() {
+    $('suwak').value = urzedyOdczytu;
+    $('suwak-wartosc').textContent = urzedyOdczytu;
+    $('podpis-odczytu').textContent = `Koszt jednego urzędu przy ${przyUrzedach(urzedyOdczytu)}`;
+    $('wykres-progu').innerHTML = wykresLiniowy();
+    WARIANTY.forEach(({ id }) => { $(`odczyt-${id}`).textContent = zl(seria[urzedyOdczytu - 1][id]); });
+  }
+
+  function zbudujOdczyt() {
+    $('odczyt').innerHTML = WARIANTY.map(({ id, krotko }) => `<tr>
+      <td><label class="nazwa"><input type="checkbox" data-linia="${id}" ${widoczneLinie.has(id) ? 'checked' : ''}>${znak(id)}<span>${krotko}</span></label></td>
+      <td class="liczba" id="odczyt-${id}"></td></tr>`).join('');
+  }
+
+  function rysujProg() {
+    const { tytul, akapity } = opisProgu();
+    $('wynik-progu').innerHTML = `<h3>${tytul}</h3>${akapityHtml(akapity)}`;
+    rysujOdczyt();
+  }
+
+  // ---------- Ocena jakościowa ----------
+
+  function zbudujOceny() {
+    const opcje = [1, 2, 3, 4, 5].map(o => `<option>${o}</option>`).join('');
+    const poleWagi = k => `<input class="waga" type="text" inputmode="decimal" id="w-${k.klucz}" data-waga="${k.klucz}" aria-label="Waga: ${k.nazwa}">`;
+    const wiersz = (k, komorki, klasa = '') => `<tr class="${klasa}"><th scope="row">${k.nazwa}</th>
+      <td>${poleWagi(k)}</td><td id="u-${k.klucz}"></td>${komorki}</tr>`;
+    const zOcenami = KRYTERIA.map(k => wiersz(k, WARIANTY.map(({ id }) =>
+      `<td><select data-ocena="${id}-${k.klucz}" aria-label="${k.nazwa}, wariant ${id}">${opcje}</select></td>`).join('')));
+    const koszt = WSZYSTKIE_KRYTERIA.at(-1);
+    $('oceny').innerHTML = `<thead><tr><th scope="col">Kryterium</th><th scope="col">Waga (0–100)</th><th scope="col">Udział wagi</th>
+      ${WARIANTY.map(w => `<th scope="col"><span class="naglowek-wariantu">${znak(w.id)}${w.krotko}</span></th>`).join('')}</tr></thead>
+      <tbody>${zOcenami.join('')}
+      ${wiersz({ ...koszt, nazwa: 'Koszt (ocena automatyczna)' }, WARIANTY.map(w => `<td id="ok-${w.id}"></td>`).join(''), 'auto')}
+      <tr class="suma"><th scope="row">Wynik ważony (1–5)</th><td id="suma-wag"></td><td></td>
+      ${WARIANTY.map(w => `<td id="wynik-${w.id}"></td>`).join('')}</tr></tbody>`;
+  }
+
+  const udzialWagi = klucz => {
+    const suma = Model.sumaWag(stan.wagi);
+    return suma ? `${liczba(stan.wagi[klucz] / suma * 100, 1)}%` : '–';
+  };
+
+  function rysujOceny(wyniki, wazone) {
+    const oceny = Model.pelneOceny(stan, wyniki);
+    const najwyzszy = wazone && Math.max(...Object.values(wazone));
+    WSZYSTKIE_KRYTERIA.forEach(k => { $(`u-${k.klucz}`).textContent = udzialWagi(k.klucz); });
+    $('suma-wag').textContent = liczba(Model.sumaWag(stan.wagi), 2);
+    WARIANTY.forEach(({ id }) => {
+      $(`ok-${id}`).textContent = punkty(oceny[id].koszt);
+      const wynik = wazone ? punkty(wazone[id]) : '–';
+      $(`wynik-${id}`).innerHTML = wazone && wazone[id] === najwyzszy ? `<span class="najlepszy">${wynik}</span>` : wynik;
+    });
+  }
+
+  // ---------- Rekomendacja ----------
+
+  const ocenaWzgledem = (r, id1, id2) =>
+    `${r.nazwa}: ${liczba(r.ocenaPierwszego, 1)} (${id1}) wobec ${liczba(r.ocenaDrugiego, 1)} (${id2})`;
+
+  function uzasadnienie(r, wyniki) {
+    const { pierwszy, drugi } = r;
+    if (!drugi) return { atuty: ['To jedyny wariant, który spełnia podane warunki.'], slabosci: [] };
+    const roznice = Model.roznicePunktow(stan, wyniki, pierwszy, drugi);
+    const opisz = rozne => rozne.slice(0, 3).map(x => ocenaWzgledem(x, pierwszy, drugi));
+    const atuty = opisz(roznice.filter(x => x.punkty > 1e-9));
+    if (Math.abs(r.wyniki[pierwszy] - r.wyniki[drugi]) <= 1e-9) atuty.unshift('Wyniki są równe, więc decyduje niższy koszt miesięczny.');
+    return { atuty, slabosci: opisz(roznice.filter(x => x.punkty < -1e-9).reverse()) };
+  }
+
+  function sekcjaOpcji(tytul, id, r, wyniki) {
+    const ostrzezenie = r.ostrzezenia[id] ? `<p class="komunikat">⚠ ${r.ostrzezenia[id]}</p>` : '';
+    return `<p class="wtorne">${tytul}</p><p class="nazwa">${znak(id)}<span>${wariantPoId[id].nazwa}</span></p>
+      <p>Wynik ważony ${punkty(r.wyniki[id])} na 5. Koszt jednego urzędu: ${zl(wyniki.warianty[id].miesiecznie)} miesięcznie. ${opisZarobku(wyniki.warianty[id].zarobek)}</p>${ostrzezenie}`;
+  }
+
+  function wynikRekomendacji(r, wyniki) {
+    const komunikaty = r.komunikaty.map(k => `<p class="komunikat wazny">${k}</p>`).join('');
+    if (!r.pierwszy) return komunikaty;
+    const { atuty, slabosci } = uzasadnienie(r, wyniki);
+    const druga = r.drugi ? sekcjaOpcji('Druga opcja', r.drugi, r, wyniki)
+      : '<p class="wtorne">Druga opcja</p><p>Brak. Podane warunki spełnia tylko jeden wariant.</p>';
+    return `${komunikaty}<div class="panel zwyciezca stos">
+        <div>${sekcjaOpcji('Rekomendowany wariant', r.pierwszy, r, wyniki)}</div>
+        <div class="dwie"><div><h3>Dlaczego ten wariant</h3>${lista(atuty)}</div>
+        ${slabosci.length ? `<div><h3>W czym lepsza jest druga opcja</h3>${lista(slabosci)}</div>` : ''}</div>
+      </div><div class="panel">${druga}</div>`;
+  }
+
+  function statusWariantu(id, r) {
+    if (r.wykluczone[id]) return `Wykluczony: ${r.wykluczone[id].join(', ')}`;
+    return r.ostrzezenia[id] ? '⚠ Dopuszczony, brak zespołu 24/7' : 'Dopuszczony';
+  }
+
+  function tabelaRankingu(r) {
+    const pozostale = WARIANTY.map(w => w.id).filter(id => !r.ranking.includes(id));
+    const wiersze = [...r.ranking, ...pozostale].map(id => `<tr class="${r.wykluczone[id] ? 'wykluczony' : ''}">
+      <td>${zeZnakiem(id, wariantPoId[id].krotko)}</td><td class="liczba">${r.wyniki ? punkty(r.wyniki[id]) : '–'}</td>
+      <td>${statusWariantu(id, r)}</td></tr>`).join('');
+    return `<div class="przewijana"><table><caption>Wszystkie warianty</caption><thead><tr><th scope="col">Wariant</th>
+      <th scope="col" class="liczba">Wynik ważony</th><th scope="col">Status</th></tr></thead><tbody>${wiersze}</tbody></table></div>`;
+  }
+
+  const uwagaODanych = () => (stan.odpowiedzi.dane === 'osobowe'
+    ? '<p class="wtorne">Dane osobowe nie wykluczają tu żadnego wariantu. Wymagania dla takich danych trzeba potwierdzić osobno.</p>' : '');
+
+  function rysujRekomendacje(r, wyniki) {
+    $('rekomendacja').innerHTML = `${wynikRekomendacji(r, wyniki)}<div class="panel">${tabelaRankingu(r)}</div>${uwagaODanych()}`;
+  }
+
+  // ---------- Podsumowanie do druku ----------
+
+  const RYZYKA = {
+    A: ['Awaria jedynego serwera zatrzymuje usługę w danym urzędzie.',
+      'Zakup sprzętu wymaga wydatku z góry, a serwis jest rozproszony po urzędach.'],
+    B: ['Koszty budowy i zespołu trzeba ponosić niezależnie od liczby urzędów.',
+      'Uruchomienie zależy od budowy środowiska i skompletowania zespołu.'],
+    C: ['Koszt zależy od kursu USD i od cennika globalnego dostawcy.',
+      'Miejsce i warunki przetwarzania danych trzeba potwierdzić z dostawcą.'],
+    D: ['Koszt zależy od kursu USD i od cennika dostawcy API.',
+      'Jakość otwartych modeli trzeba sprawdzić na rzeczywistych zadaniach urzędu.',
+      'Miejsce i warunki przetwarzania danych trzeba potwierdzić z dostawcą.'],
+    E: ['Za wynajęte GPU płaci się także wtedy, gdy nie pracuje.',
+      'Utrzymanie modeli i reagowanie na awarie pozostaje po stronie dostawcy oprogramowania.'],
+  };
+
+  function ryzykaWariantu(id, r) {
+    const ryzyka = [...RYZYKA[id]];
+    if (r.ostrzezenia[id]) ryzyka.unshift(r.ostrzezenia[id]);
+    if (id === 'E' && stan.parametry.utrzymanieE === 0) ryzyka.push('Utrzymanie przyjęto jako 0 zł, więc koszt E nie obejmuje pracy zespołu.');
+    return `<div><h4 class="nazwa">${znak(id)}<span>${wariantPoId[id].nazwa}</span></h4>${lista(ryzyka)}</div>`;
+  }
+
+  const RYZYKO_ZAROBKU = 'Zarobek to cena dla urzędu minus policzony koszt. Nie uwzględnia kosztów sprzedaży, wdrożenia ani wsparcia.';
+  const RYZYKA_OGOLNE = [
+    'Ceny oznaczone jako rynkowe trzeba zweryfikować przed decyzją.',
+    'Zużycie tokenów jest założeniem. Koszt wariantów C i D zmienia się proporcjonalnie do niego.',
+    'Przepustowość GPU jest założeniem. Trzeba ją zmierzyć na wybranym modelu.',
+    'Oceny jakościowe i wagi są subiektywne, a wpływają na rekomendację.',
+  ];
+
+  function opisModeluC() {
+    const model = Model.modelC(stan.parametry);
+    const wybor = model ? `Koszt wariantu C policzono dla modelu ${model.nazwa}.` : 'Koszt wariantu C policzono dla własnych cen.';
+    const porownanie = Model.kosztyModeliC(stan.parametry).map(m => `${m.nazwa}: ${zl(m.miesiecznie)}`).join(', ');
+    return `<p class="wtorne">${wybor} Koszt miesięczny według cen z ${Model.DATA_CEN_C}, z dopłatą ${liczba(stan.parametry.doplataUE, 2)}% za region UE – ${porownanie}.</p>`;
+  }
+
+  function tabeleZalozen() {
+    const wiersz = p => `<tr><th scope="row">${p.nazwa}</th><td class="liczba">${wartoscPola(stan.parametry[p.klucz])} ${p.jednostka}</td>
+      <td class="wtorne">${ZRODLA[p.zrodlo].opis}</td></tr>`;
+    return Object.entries(Object.groupBy(PARAMETRY, p => p.grupa)).map(([grupa, pola]) =>
+      `<table><caption>${grupa}</caption><tbody>${pola.filter(p => stan.parametry[p.klucz] !== null).map(wiersz).join('')}</tbody></table>`).join('');
+  }
+
+  function tabelaWynikow(wyniki) {
+    const kolumny = ['Koszt miesięcznie', ...(znamyCene() ? ['Zarobek miesięcznie'] : []), `Koszt w ${liczba(stan.parametry.amortyzacja)} mies.`, 'Nakład początkowy', 'Liczba GPU'];
+    const wiersz = ({ id, nazwa, wspolny }) => {
+      const w = wyniki.warianty[id];
+      const dopisek = wspolny && stan.parametry.urzedy > 1 ? ' wspólnych' : '';
+      return `<tr><td>${zeZnakiem(id, nazwa)}</td>${[w.miesiecznie, ...(znamyCene() ? [w.zarobek] : []), w.wOkresie, w.naklad].map(v => `<td class="liczba">${zl(v)}</td>`).join('')}
+        <td class="liczba">${w.gpu === null ? '–' : liczba(w.gpu) + dopisek}</td></tr>`;
+    };
+    return `<table><thead><tr><th scope="col">Wariant</th>${kolumny.map(k => `<th scope="col" class="liczba">${k}</th>`).join('')}</tr></thead>
+      <tbody>${WARIANTY.map(wiersz).join('')}</tbody></table>`;
+  }
+
+  function tabelaOcenDoDruku(wyniki, wazone) {
+    const oceny = Model.pelneOceny(stan, wyniki);
+    const wiersze = WSZYSTKIE_KRYTERIA.map(k => `<tr><th scope="row">${k.nazwa}</th><td class="liczba">${udzialWagi(k.klucz)}</td>
+      ${WARIANTY.map(w => `<td class="liczba">${liczba(oceny[w.id][k.klucz], 2)}</td>`).join('')}</tr>`).join('');
+    return `<table><thead><tr><th scope="col">Kryterium</th><th scope="col" class="liczba">Udział wagi</th>
+      ${WARIANTY.map(w => `<th scope="col" class="liczba">${znak(w.id)}</th>`).join('')}</tr></thead><tbody>${wiersze}
+      <tr><th scope="row">Wynik ważony</th><td></td>${WARIANTY.map(w => `<td class="liczba"><strong>${wazone ? punkty(wazone[w.id]) : '–'}</strong></td>`).join('')}</tr></tbody></table>`;
+  }
+
+  function ocenySaStartowe() {
+    return JSON.stringify([stan.oceny, stan.wagi]) === JSON.stringify([domyslny.oceny, domyslny.wagi]);
+  }
+
+  function rysujPodsumowanie(r, wyniki) {
+    const takNie = v => (v ? 'tak' : 'nie');
+    const { dane, lokalnie, zespol247 } = stan.odpowiedzi;
+    const opis = opisProgu();
+    const sekcja = (tytul, tresc, klasa = '') => `<section class="${klasa}"><h3>${tytul}</h3>${tresc}</section>`;
+    $('dokument').innerHTML = `<div><h2>Warianty wdrożenia AI: koszt jednego urzędu</h2>
+      <p class="wtorne">Stan na ${new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}. Zużycie: ${mlnTokenow(wyniki.tokeny)} miesięcznie. ${opisCeny()} ${opisPodzialu()}</p></div>
+      ${sekcja('Rekomendacja', `<p>Dane: ${dane}. Wymóg instalacji lokalnej: ${takNie(lokalnie)}. Zespół do utrzymania GPU 24/7: ${takNie(zespol247)}.</p>
+        <div class="stos">${wynikRekomendacji(r, wyniki)}${tabelaRankingu(r)}</div>${uwagaODanych()}`)}
+      ${sekcja('Koszty', `${wykresSlupkowy(Model.miesieczne(wyniki))}<div class="przewijana">${tabelaWynikow(wyniki)}</div>${opisModeluC()}`)}
+      ${sekcja('Próg opłacalności E względem D', `<p><strong>${opis.tytul}.</strong></p>${akapityHtml(opis.akapity)}`)}
+      ${sekcja('Ocena jakościowa', `<p class="wtorne">${ocenySaStartowe() ? 'Oceny i wagi startowe, subiektywne.' : 'Oceny i wagi zmienione przez użytkownika, subiektywne.'}</p><div class="przewijana">${tabelaOcenDoDruku(wyniki, r.wyniki)}</div>`)}
+      ${sekcja('Ryzyka', `<div class="dwie">${[r.pierwszy, r.drugi].filter(Boolean).map(id => ryzykaWariantu(id, r)).join('')}
+        <div><h4>Ryzyka samych szacunków</h4>${lista(znamyCene() ? [RYZYKO_ZAROBKU, ...RYZYKA_OGOLNE] : RYZYKA_OGOLNE)}</div></div>`)}
+      ${sekcja('Założenia', `<div class="zalozenia">${tabeleZalozen()}</div>`, 'dzielona')}
+      <p class="stopka-druku">Szacunki poglądowe. Nie stanowią oferty ani porady prawnej.</p>`;
+  }
+
+  // ---------- Odświeżanie i zmiana całego stanu ----------
+
+  function odswiez() {
+    const wyniki = Model.naJedenUrzad(stan.parametry);
+    const r = Model.rekomenduj(stan, wyniki);
+    seria = Model.seriaKosztow(stan.parametry);
+    prog = Model.progOplacalnosci(stan.parametry, seria);
+    rysujKalkulator(wyniki);
+    rysujProg();
+    rysujOceny(wyniki, r.wyniki);
+    rysujRekomendacje(r, wyniki);
+    rysujPodsumowanie(r, wyniki);
+    zapisz(KLUCZ_USTAWIEN, JSON.stringify(Model.doPliku(stan)));
+  }
+
+  function ustawOdczytNaLiczbeUrzedow() {
+    urzedyOdczytu = Math.min(stan.parametry.urzedy, Model.MAKS_URZEDOW_PROGU);
+  }
+
+  function zastapStan(nowy) {
+    stan = nowy;
+    ustawOdczytNaLiczbeUrzedow();
+    wpiszStanDoPol();
+    odswiez();
+  }
+
+  function powiadom(tekst, poprzedniStan = null) {
+    clearTimeout(zegarPowiadomienia);
+    stanDoCofniecia = poprzedniStan;
+    $('powiadomienie-tekst').textContent = tekst;
+    $('cofnij').hidden = !poprzedniStan;
+    $('powiadomienie').hidden = false;
+    zegarPowiadomienia = setTimeout(zamknijPowiadomienie, 15000);
+  }
+  function zamknijPowiadomienie() {
+    clearTimeout(zegarPowiadomienia);
+    stanDoCofniecia = null;
+    $('powiadomienie').hidden = true;
+  }
+
+  function eksportuj() {
+    const adres = URL.createObjectURL(new Blob([JSON.stringify(Model.doPliku(stan), null, 2)], { type: 'application/json' }));
+    const odnosnik = Object.assign(document.createElement('a'), { href: adres, download: 'warianty-ai-ustawienia.json' });
+    odnosnik.click();
+    setTimeout(() => URL.revokeObjectURL(adres), 1000);
+    powiadom('Zapisano plik warianty-ai-ustawienia.json.');
+  }
+
+  async function importuj(plik) {
+    try {
+      const { stan: nowy, bledy } = Model.wczytajStan(JSON.parse(await plik.text()));
+      if (!nowy) {
+        const reszta = bledy.length > 3 ? ` Pozostałe błędy: ${bledy.length - 3}.` : '';
+        powiadom(`Nie wczytano pliku. ${bledy.slice(0, 3).join(' ')}${reszta}`);
+        return;
+      }
+      const poprzedni = stan;
+      zastapStan(nowy);
+      powiadom('Wczytano ustawienia z pliku.', poprzedni);
+    } catch {
+      powiadom('Nie wczytano pliku, bo nie zawiera poprawnego JSON.');
+    }
+  }
+
+  // ---------- Zakładki ----------
+
+  const zakladki = [...document.querySelectorAll('[role="tab"]')];
+  function pokazEkran(zakladka) {
+    zakladki.forEach(z => {
+      const wybrana = z === zakladka;
+      z.setAttribute('aria-selected', String(wybrana));
+      z.tabIndex = wybrana ? 0 : -1;
+      $(z.getAttribute('aria-controls')).hidden = !wybrana;
+    });
+    zakladka.scrollIntoView({ block: 'nearest', inline: 'center' });
+    zapisz(KLUCZ_EKRANU, zakladka.id);
+  }
+  function przejdzStrzalka(zdarzenie) {
+    const i = zakladki.indexOf(zdarzenie.target);
+    const cel = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: zakladki.length - 1 }[zdarzenie.key];
+    if (i < 0 || cel === undefined) return;
+    zdarzenie.preventDefault();
+    const zakladka = zakladki.at(cel % zakladki.length);
+    pokazEkran(zakladka);
+    zakladka.focus();
+  }
+
+  // ---------- Zdarzenia ----------
+
+  function podlaczPola() {
+    $('parametry').addEventListener('input', ({ target }) => {
+      const p = PARAMETRY.find(x => x.klucz === target.dataset.parametr);
+      const wartosc = Model.czytajParametr(p, target.value);
+      przyjmijWartosc(target, wartosc, Model.bladParametru(p, wartosc), v => {
+        stan.parametry[p.klucz] = v;
+        if (p.klucz === 'urzedy') ustawOdczytNaLiczbeUrzedow();
+      });
+    });
+    $('parametry').addEventListener('click', ({ target }) => {
+      const model = Model.MODELE_C[target.dataset.modelC];
+      if (!model) return;
+      PARAMETRY.filter(p => p.klucz in model).forEach(p => {
+        stan.parametry[p.klucz] = model[p.klucz];
+        wpiszParametr(p);
+      });
+      odswiez();
+    });
+    $('parametry').addEventListener('change', ({ target }) => {
+      if (!bledyPol.has(target.id)) target.value = wartoscPola(stan.parametry[target.dataset.parametr]);
+    });
+    $('oceny').addEventListener('input', ({ target }) => {
+      if (target.dataset.waga) {
+        const waga = Model.czytajLiczbe(target.value);
+        przyjmijWartosc(target, waga, Model.bladWagi(waga), v => { stan.wagi[target.dataset.waga] = v; });
+        return;
+      }
+      const [id, klucz] = target.dataset.ocena.split('-');
+      stan.oceny[id][klucz] = Number(target.value);
+      odswiez();
+    });
+    $('pytania').addEventListener('change', ({ target }) => {
+      stan.odpowiedzi[target.name] = target.name === 'dane' ? target.value : target.value === 'tak';
+      odswiez();
+    });
+    document.querySelectorAll('form').forEach(f => f.addEventListener('submit', z => z.preventDefault()));
+  }
+
+  function podlaczProg() {
+    $('suwak').addEventListener('input', ({ target }) => { urzedyOdczytu = Number(target.value); rysujOdczyt(); });
+    $('odczyt').addEventListener('change', ({ target }) => {
+      if (target.checked) widoczneLinie.add(target.dataset.linia); else widoczneLinie.delete(target.dataset.linia);
+      rysujOdczyt();
+    });
+    $('wykres-progu').addEventListener('pointermove', z => {
+      const ramka = $('wykres-progu').getBoundingClientRect();
+      const x = (z.clientX - ramka.left) / ramka.width * pole().szer;
+      const udzial = (x - pole().lewo) / (pole().szer - pole().lewo - pole().prawo);
+      const n = Math.round(1 + udzial * (Model.MAKS_URZEDOW_PROGU - 1));
+      const wZakresie = Math.min(Model.MAKS_URZEDOW_PROGU, Math.max(1, n));
+      if (wZakresie === urzedyOdczytu) return;
+      urzedyOdczytu = wZakresie;
+      rysujOdczyt();
+    });
+  }
+
+  function podlaczPasek() {
+    $('eksport').addEventListener('click', eksportuj);
+    $('import').addEventListener('click', () => $('plik').click());
+    $('plik').addEventListener('change', async ({ target }) => {
+      if (target.files[0]) await importuj(target.files[0]);
+      target.value = '';
+    });
+    $('reset').addEventListener('click', () => {
+      const poprzedni = stan;
+      zastapStan(Model.stanDomyslny());
+      powiadom('Przywrócono wartości startowe.', poprzedni);
+    });
+    $('cofnij').addEventListener('click', () => { zastapStan(stanDoCofniecia); zamknijPowiadomienie(); $('reset').focus(); });
+    $('zamknij').addEventListener('click', zamknijPowiadomienie);
+    ['drukuj', 'drukuj-ikona'].forEach(id => $(id).addEventListener('click', () => window.print()));
+    telefon.addEventListener('change', odswiez);
+    zakladki.forEach(z => z.addEventListener('click', () => pokazEkran(z)));
+    document.querySelector('[role="tablist"]').addEventListener('keydown', przejdzStrzalka);
+  }
+
+  zbudujParametry();
+  zbudujOdczyt();
+  zbudujOceny();
+  podlaczPola();
+  podlaczProg();
+  podlaczPasek();
+  zastapStan(stan);
+  pokazEkran(zakladki.find(z => z.id === odczytajEkran()) ?? zakladki[0]);
+})();
+</script>
+</body>
+</html>
